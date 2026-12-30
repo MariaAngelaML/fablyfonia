@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>FabLy Fonía — Voice Care Lab</title>
+  <meta name="description" content="Prepara, modula y descansa tu voz cada día. Aplicación progresiva de cuidado vocal para docentes.">
+  <meta name="theme-color" content="#111716" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FabLy Fonía">
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Google Fonts: Lora (Serif) y Plus Jakarta Sans (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Evitar parpadeo de tema antes de pintar la pantalla de carga (script externo compatible con CSP estricto) -->
+  <script src="./js/theme-init.js"></script>
+
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="splash" role="status" aria-label="Cargando FabLy Fonía">
+    <div class="splash-center">
+      <div class="splash-mark" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none" class="brand-isotype splash-svg">
+          <g fill="currentColor">
+            <rect x="24" y="32" width="18" height="18" rx="4.5"/>
+            <rect x="24" y="55" width="18" height="18" rx="4.5"/>
+            <rect x="47" y="55" width="18" height="18" rx="4.5"/>
+            <rect x="24" y="78" width="18" height="18" rx="4.5"/>
+            <rect x="47" y="78" width="18" height="18" rx="4.5"/>
+            <rect x="70" y="78" width="18" height="18" rx="4.5"/>
+            <rect x="48.5" y="28.5" width="18" height="18" rx="4.5" transform="rotate(6 57.5 37.5)"/>
+            <rect x="74.5" y="51.5" width="18" height="18" rx="4.5" transform="rotate(8 83.5 60.5)"/>
+            <rect x="78" y="20" width="18" height="18" rx="4.5" transform="rotate(16 87 29)"/>
+          </g>
+        </svg>
+      </div>
+      <h1 class="splash-title">FabLy Fonía</h1>
+      <p class="splash-subtitle">VOICE CARE LAB</p>
+    </div>
+    <p class="splash-footer">Creado por FabLy</p>
+  </div>
+
+  <!-- Barra superior fija -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <button type="button" class="brand-home-btn" data-nav="home" aria-label="Ir a Voice Lab">
+          <span class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none" class="brand-isotype">
+              <g fill="currentColor">
+                <rect x="24" y="32" width="18" height="18" rx="4.5"/>
+                <rect x="24" y="55" width="18" height="18" rx="4.5"/>
+                <rect x="47" y="55" width="18" height="18" rx="4.5"/>
+                <rect x="24" y="78" width="18" height="18" rx="4.5"/>
+                <rect x="47" y="78" width="18" height="18" rx="4.5"/>
+                <rect x="70" y="78" width="18" height="18" rx="4.5"/>
+                <rect x="48.5" y="28.5" width="18" height="18" rx="4.5" transform="rotate(6 57.5 37.5)"/>
+                <rect x="74.5" y="51.5" width="18" height="18" rx="4.5" transform="rotate(8 83.5 60.5)"/>
+                <rect x="78" y="20" width="18" height="18" rx="4.5" transform="rotate(16 87 29)"/>
+              </g>
+            </svg>
+          </span>
+          <span class="brand-name">FabLy Fonía</span>
+        </button>
+        <button
+          type="button"
+          id="sync-dot-btn"
+          class="sync-indicator-btn"
+          data-sync-state="local"
+          title="Modo solo local (sin Google Sheets conectado)"
+          aria-label="Estado de sincronización: modo solo local"
+        >
+          <span class="sync-dot"></span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="icon-circle-btn"
+          aria-label="Cambiar a modo día"
+          title="Cambiar tema"
+        >
+          <!-- Sol (visible en modo oscuro) -->
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <!-- Luna (visible en modo día) -->
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="user-pill-btn"
+          class="user-pill"
+          title="Editar nombre o ir al perfil"
+          aria-label="Perfil de usuaria"
+        >
+          <span class="user-pill-dot" aria-hidden="true"></span>
+          <span id="header-user-name">Mari</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="app-main" id="app-main">
+    <!-- TAB 1: VOICE LAB (INICIO) -->
+    <section id="tab-home" class="tab-view is-active" aria-labelledby="home-title">
+      <div class="view-hero">
+        <span class="eyebrow">LABORATORIO VOCAL DIARIO</span>
+        <h1 id="home-title" class="hero-title">Voice Care Lab</h1>
+        <p class="hero-tagline">Prepara, modula y descansa tu voz cada día.</p>
+      </div>
+
+      <!-- Estado del día actual -->
+      <article class="card today-card" id="today-summary-card">
+        <div class="card-header-row">
+          <div>
+            <span class="micro-label">RESUMEN DE HOY</span>
+            <h2 class="card-title" id="today-date-label">Hoy</h2>
+          </div>
+          <span class="status-chip" id="today-fatigue-chip">Sin registro aún</span>
+        </div>
+
+        <div class="metric-strip-3">
+          <div class="metric-cell">
+            <span class="micro-label">HORAS</span>
+            <strong class="metric-value tabular-nums" id="today-hours">0.0 h</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="micro-label">RUTINAS</span>
+            <strong class="metric-value tabular-nums" id="today-routines-count">0 / 3</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="micro-label">SORBOS</span>
+            <strong class="metric-value tabular-nums" id="today-sips">0</strong>
+          </div>
+        </div>
+
+        <div class="routine-status-row" id="today-routines-badges">
+          <!-- Renderizado por app.js -->
+        </div>
+
+        <div class="quick-actions-grid">
+          <button type="button" class="btn btn-primary btn-full" id="qa-start-class">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+            <span>Iniciar Clase Virtual</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="qa-warmup">
+            <span>Calentamiento</span>
+            <span class="btn-meta tabular-nums">4 min</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="qa-cooldown">
+            <span>Enfriamiento</span>
+            <span class="btn-meta tabular-nums">4 min</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Últimas sesiones -->
+      <div class="section-heading-row">
+        <div>
+          <span class="micro-label">HISTORIAL RECIENTE</span>
+          <h2 class="section-title">Últimas sesiones</h2>
+        </div>
+        <button type="button" class="text-link-btn" data-nav="bitacora">Ver bitácora →</button>
+      </div>
+
+      <div id="home-recent-list" class="editorial-list">
+        <!-- Renderizado por app.js -->
+      </div>
+    </section>
+
+    <!-- TAB 2: RUTINAS -->
+    <section id="tab-rutinas" class="tab-view" aria-labelledby="rutinas-title">
+      <div class="view-hero compact">
+        <span class="eyebrow">GUÍA VISUAL + AUDIO OPCIONAL</span>
+        <h1 id="rutinas-title" class="hero-title">Rutinas de voz</h1>
+        <p class="hero-tagline">Ejercicios breves sin tensión para antes, durante y después de clase.</p>
+      </div>
+
+      <!-- Catálogo de rutinas -->
+      <div id="routines-catalog" class="routines-catalog">
+        <!-- Renderizado por routines-ui.js -->
+      </div>
+
+      <!-- Reproductor de rutina activa -->
+      <div id="routine-player" class="card routine-player is-hidden" aria-live="polite">
+        <div class="player-top-bar">
+          <button type="button" class="btn btn-ghost btn-sm" id="player-back-btn">← Rutinas</button>
+          <button type="button" class="pill-toggle" id="player-audio-toggle" aria-pressed="false">
+            <span class="pill-toggle-dot" aria-hidden="true"></span>
+            <span id="player-audio-label">Silencio</span>
+          </button>
+        </div>
+
+        <div class="player-header">
+          <span class="micro-label" id="player-step-counter">PASO 1 DE 5</span>
+          <h2 class="card-title" id="player-routine-name">Calentamiento pre-clase</h2>
+          <p class="player-step-name" id="player-step-title">Respiración diafragmática</p>
+        </div>
+
+        <!-- Progreso total -->
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="player-progress-fill" style="width: 0%"></div>
+        </div>
+
+        <!-- Guía visual: círculo orgánico animado -->
+        <div class="orb-stage">
+          <div class="orb-halo" id="player-orb-halo"></div>
+          <div class="orb-core" id="player-orb-core" data-phase="ready">
+            <span class="orb-phase-label" id="player-phase-label">Listo</span>
+            <span class="orb-timer tabular-nums" id="player-step-timer">00:48</span>
+          </div>
+        </div>
+
+        <p class="player-instruction" id="player-step-instruction">
+          Inhala por la nariz llevando el aire al abdomen, sostén suave y exhala sin empujar.
+        </p>
+        <p class="player-tip" id="player-step-tip"></p>
+
+        <div class="player-controls">
+          <button type="button" class="btn btn-secondary" id="player-reset-btn" aria-label="Reiniciar paso">
+            Reiniciar
+          </button>
+          <button type="button" class="btn btn-primary btn-lg" id="player-play-btn">
+            Iniciar
+          </button>
+          <button type="button" class="btn btn-secondary" id="player-skip-btn" aria-label="Saltar al siguiente paso">
+            Saltar →
+          </button>
+        </div>
+
+        <!-- Lista de pasos compacta -->
+        <ol class="player-steps-list" id="player-steps-list"></ol>
+      </div>
+
+      <!-- Pantalla de rutina completada -->
+      <div id="routine-complete-card" class="card routine-complete is-hidden">
+        <span class="micro-label">RUTINA COMPLETADA</span>
+        <h2 class="card-title" id="complete-routine-name">¡Excelente cuidado!</h2>
+        <p class="muted-text" id="complete-routine-desc">Tu aparato vocal ya está listo para continuar con mayor comodidad.</p>
+        <div class="complete-actions">
+          <button type="button" class="btn btn-primary btn-full" id="complete-log-btn">
+            Marcar en la Bitácora de hoy
+          </button>
+          <button type="button" class="btn btn-secondary btn-full" id="complete-done-btn">
+            Volver a rutinas
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3 (BOTÓN CENTRAL): CLASE — MONITOR SILENCIOSO + HIDRATACIÓN -->
+    <section id="tab-clase" class="tab-view" aria-labelledby="clase-title">
+      <div class="view-hero compact">
+        <span class="eyebrow">MONITOR 100 % LOCAL Y SILENCIOSO</span>
+        <h1 id="clase-title" class="hero-title">Modo Clase</h1>
+        <p class="hero-tagline">Acompaña tu volumen en silencio y recuerda hidratarte sin interrumpir tu clase.</p>
+      </div>
+
+      <!-- Semáforo ambiental silencioso -->
+      <article class="card monitor-card" id="monitor-card">
+        <div class="monitor-top-badges">
+          <span class="status-chip" id="monitor-mode-badge">En pausa</span>
+          <span class="status-chip tabular-nums" id="monitor-session-clock">00:00</span>
+        </div>
+
+        <div class="halo-stage">
+          <div class="halo-outer" id="monitor-halo-outer" data-zone="idle"></div>
+          <div class="halo-middle" id="monitor-halo-middle" data-zone="idle"></div>
+          <div class="halo-inner" id="monitor-halo-inner" data-zone="idle">
+            <span class="halo-state-label" id="monitor-zone-label">Listo</span>
+            <span class="halo-hint" id="monitor-zone-hint">Toca iniciar para cuidar tu volumen</span>
+            <span class="halo-meter-num tabular-nums" id="monitor-level-readout">—</span>
+          </div>
+        </div>
+
+        <!-- Barra de nivel relativa a la línea base -->
+        <div class="level-bar-wrap" aria-hidden="true">
+          <div class="level-bar-track">
+            <div class="level-bar-fill" id="monitor-level-bar" style="width: 0%"></div>
+            <div class="level-bar-marker marker-amber" title="Subiendo"></div>
+            <div class="level-bar-marker marker-coral" title="Bajar un punto"></div>
+          </div>
+          <div class="level-bar-legend">
+            <span>Cómoda</span>
+            <span>Subiendo</span>
+            <span>Bajar un punto</span>
+          </div>
+        </div>
+
+        <!-- Controles principales del monitor -->
+        <div class="monitor-actions">
+          <button type="button" class="btn btn-primary btn-full" id="monitor-toggle-btn">
+            Iniciar monitor silencioso
+          </button>
+          <div class="monitor-secondary-row">
+            <button type="button" class="btn btn-secondary" id="monitor-calibrate-btn">
+              Calibrar mi tono normal (5 s)
+            </button>
+            <button type="button" class="btn btn-secondary" id="monitor-finish-btn" disabled>
+              Finalizar clase
+            </button>
+          </div>
+        </div>
+
+        <!-- Aviso de permisos / Wake Lock / calibración -->
+        <div id="monitor-status-banner" class="info-banner is-hidden" role="status"></div>
+
+        <!-- Ajustes finos + Modo Simulación -->
+        <div class="sub-panel">
+          <div class="control-row">
+            <div class="control-label-group">
+              <label for="monitor-sensitivity" class="micro-label">SENSIBILIDAD (DISTANCIA DEL CELULAR)</label>
+              <span class="control-value tabular-nums" id="monitor-sensitivity-val">Media (1.0×)</span>
+            </div>
+            <input type="range" id="monitor-sensitivity" min="0.5" max="2.0" step="0.05" value="1.0" class="range-input">
+          </div>
+
+          <div class="toggles-grid-2">
+            <label class="toggle-tile">
+              <span class="toggle-text">
+                <strong>Vibración sutil</strong>
+                <small>Nunca suena</small>
+              </span>
+              <input type="checkbox" id="monitor-vibrate-toggle" class="switch-input">
+            </label>
+
+            <label class="toggle-tile">
+              <span class="toggle-text">
+                <strong>Modo prueba</strong>
+                <small>Simular sin mic</small>
+              </span>
+              <input type="checkbox" id="monitor-sim-toggle" class="switch-input">
+            </label>
+          </div>
+
+          <!-- Deslizador de simulación -->
+          <div id="monitor-sim-panel" class="sim-panel is-hidden">
+            <div class="control-label-group">
+              <label for="monitor-sim-slider" class="micro-label">VOLUMEN SIMULADO</label>
+              <span class="control-value tabular-nums" id="monitor-sim-val">25%</span>
+            </div>
+            <input type="range" id="monitor-sim-slider" min="0" max="100" step="1" value="25" class="range-input">
+          </div>
+
+          <div class="wakelock-row">
+            <span class="wakelock-dot" id="wakelock-dot"></span>
+            <span id="wakelock-status" class="muted-small">Pantalla siempre activa: lista al iniciar sesión.</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tarjeta de Hidratación y Micro-pausas -->
+      <article class="card hydration-card">
+        <div class="card-header-row">
+          <div>
+            <span class="micro-label">HIDRATACIÓN Y MICRO-PAUSAS</span>
+            <h2 class="card-title">Agua en clase</h2>
+          </div>
+          <select id="water-interval-select" class="compact-select" aria-label="Intervalo de recordatorio de agua">
+            <option value="15">Cada 15 min</option>
+            <option value="20" selected>Cada 20 min</option>
+            <option value="25">Cada 25 min</option>
+            <option value="30">Cada 30 min</option>
+          </select>
+        </div>
+
+        <!-- Aviso visual calmado cuando vence el intervalo -->
+        <div id="water-reminder-banner" class="water-reminder is-hidden" role="status">
+          <div class="water-reminder-text">
+            <strong>Toma un sorbo de agua · 10 s de pausa</strong>
+            <span>Relaja hombros y lengua antes de continuar.</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="water-reminder-ack">+1 sorbo</button>
+        </div>
+
+        <div class="metric-strip-3">
+          <div class="metric-cell">
+            <span class="micro-label">SORBOS</span>
+            <strong class="metric-value tabular-nums" id="monitor-sips-count">0</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="micro-label">PRÓXIMO AVISO</span>
+            <strong class="metric-value tabular-nums" id="water-countdown">20:00</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="micro-label">ALERTAS ALTAS</span>
+            <strong class="metric-value tabular-nums" id="monitor-alerts-count">0</strong>
+          </div>
+        </div>
+
+        <div class="hydration-actions">
+          <button type="button" class="btn btn-primary btn-lg btn-full" id="monitor-add-sip-btn">
+            +1 sorbo de agua
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="water-reset-timer-btn">
+            Reiniciar aviso
+          </button>
+        </div>
+      </article>
+
+      <!-- Resumen al cerrar sesión -->
+      <article id="monitor-summary-card" class="card session-summary-card is-hidden">
+        <span class="micro-label">CIERRE DE SESIÓN</span>
+        <h2 class="card-title">Resumen de tu clase</h2>
+        <div class="metric-strip-3">
+          <div class="metric-cell">
+            <span class="micro-label">DURACIÓN</span>
+            <strong class="metric-value tabular-nums" id="summary-duration">0 min</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="micro-label">ALERTAS</span>
+            <strong class="metric-value tabular-nums" id="summary-alerts">0</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="micro-label">SORBOS</span>
+            <strong class="metric-value tabular-nums" id="summary-sips">0</strong>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button type="button" class="btn btn-primary btn-full" id="summary-send-bitacora-btn">
+            Enviar a la Bitácora de hoy
+          </button>
+          <button type="button" class="btn btn-secondary btn-full" id="summary-dismiss-btn">
+            Descartar resumen
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 4: BITÁCORA -->
+    <section id="tab-bitacora" class="tab-view" aria-labelledby="bitacora-title">
+      <div class="view-hero compact">
+        <span class="eyebrow">CARGA VOCAL Y SEGUIMIENTO</span>
+        <h1 id="bitacora-title" class="hero-title">Bitácora vocal</h1>
+        <p class="hero-tagline">Registra tu jornada en menos de 10 segundos y observa tu ritmo semanal.</p>
+      </div>
+
+      <!-- Formulario rápido -->
+      <article class="card">
+        <div class="card-header-row">
+          <div>
+            <span class="micro-label" id="log-form-mode-label">REGISTRO RÁPIDO</span>
+            <h2 class="card-title" id="log-form-title">Nueva entrada</h2>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm is-hidden" id="log-cancel-edit-btn">Cancelar edición</button>
+        </div>
+
+        <form id="bitacora-form" class="bitacora-form" novalidate>
+          <input type="hidden" id="log-id" value="">
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="log-date" class="micro-label">FECHA</label>
+              <input type="date" id="log-date" class="field-input tabular-nums" required>
+            </div>
+            <div class="field-group">
+              <label for="log-modality" class="micro-label">MODALIDAD</label>
+              <select id="log-modality" class="field-select">
+                <option value="Virtual">Virtual</option>
+                <option value="Presencial">Presencial</option>
+                <option value="Mixta">Mixta</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Horas dictadas (pasos 0.5h de 0 a 10h) -->
+          <div class="field-group">
+            <div class="control-label-group">
+              <label for="log-hours" class="micro-label">HORAS DICTADAS</label>
+              <span class="control-value tabular-nums" id="log-hours-display">5.0 h</span>
+            </div>
+            <div class="stepper-slider-row">
+              <button type="button" class="stepper-btn" id="hours-dec-btn" aria-label="Restar media hora">−0.5</button>
+              <input type="range" id="log-hours" min="0" max="10" step="0.5" value="5" class="range-input">
+              <button type="button" class="stepper-btn" id="hours-inc-btn" aria-label="Sumar media hora">+0.5</button>
+            </div>
+          </div>
+
+          <!-- Escala visual de fatiga 1-5 -->
+          <div class="field-group">
+            <div class="control-label-group">
+              <span class="micro-label">FATIGA DE GARGANTA</span>
+              <span class="control-value" id="log-fatigue-label">2 · Ligera</span>
+            </div>
+            <div class="fatigue-scale" role="radiogroup" aria-label="Nivel de fatiga de garganta">
+              <button type="button" class="fatigue-btn" data-fatigue="1" aria-pressed="false">
+                <span class="fatigue-num tabular-nums">1</span>
+                <span class="fatigue-word">Fresca</span>
+              </button>
+              <button type="button" class="fatigue-btn is-selected" data-fatigue="2" aria-pressed="true">
+                <span class="fatigue-num tabular-nums">2</span>
+                <span class="fatigue-word">Ligera</span>
+              </button>
+              <button type="button" class="fatigue-btn" data-fatigue="3" aria-pressed="false">
+                <span class="fatigue-num tabular-nums">3</span>
+                <span class="fatigue-word">Media</span>
+              </button>
+              <button type="button" class="fatigue-btn" data-fatigue="4" aria-pressed="false">
+                <span class="fatigue-num tabular-nums">4</span>
+                <span class="fatigue-word">Cansada</span>
+              </button>
+              <button type="button" class="fatigue-btn" data-fatigue="5" aria-pressed="false">
+                <span class="fatigue-num tabular-nums">5</span>
+                <span class="fatigue-word">Muy fatig.</span>
+              </button>
+            </div>
+            <input type="hidden" id="log-fatigue" value="2">
+          </div>
+
+          <!-- Rutinas realizadas -->
+          <div class="field-group">
+            <span class="micro-label">RUTINAS REALIZADAS</span>
+            <div class="chips-group" id="log-routines-chips">
+              <button type="button" class="chip-selectable" data-routine="calentamiento" aria-pressed="false">Calentamiento</button>
+              <button type="button" class="chip-selectable" data-routine="pausa" aria-pressed="false">Pausa</button>
+              <button type="button" class="chip-selectable" data-routine="enfriamiento" aria-pressed="false">Enfriamiento</button>
+              <button type="button" class="chip-selectable" data-routine="rescate" aria-pressed="false">Rescate</button>
+            </div>
+          </div>
+
+          <!-- Alertas y sorbos -->
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="log-alerts" class="micro-label">ALERTAS DE VOLUMEN</label>
+              <input type="number" id="log-alerts" class="field-input tabular-nums" min="0" max="999" value="0">
+            </div>
+            <div class="field-group">
+              <label for="log-sips" class="micro-label">SORBOS DE AGUA</label>
+              <input type="number" id="log-sips" class="field-input tabular-nums" min="0" max="999" value="0">
+            </div>
+          </div>
+
+          <!-- Nota corta -->
+          <div class="field-group">
+            <label for="log-note" class="micro-label">NOTA CORTA (OPCIONAL)</label>
+            <input type="text" id="log-note" class="field-input" maxlength="160" placeholder="Ej. salón con ruido, taller largo, buen ritmo…">
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="log-submit-btn">Guardar en bitácora</button>
+        </form>
+      </article>
+
+      <!-- Resumen semanal visual (SVG) -->
+      <article class="card">
+        <div class="card-header-row">
+          <div>
+            <span class="micro-label">ÚLTIMOS 7 DÍAS</span>
+            <h2 class="card-title">Horas vs. fatiga vocal</h2>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="legend-dot dot-hours"></i>Horas</span>
+            <span class="legend-item"><i class="legend-dot dot-fatigue"></i>Fatiga</span>
+          </div>
+        </div>
+
+        <div id="weekly-chart-container" class="chart-container" aria-label="Gráfico semanal de horas dictadas y fatiga vocal">
+          <!-- Renderizado SVG por bitacora.js -->
+        </div>
+
+        <div class="metric-strip-3">
+          <div class="metric-cell">
+            <span class="micro-label">HORAS (7D)</span>
+            <strong class="metric-value tabular-nums" id="weekly-total-hours">0.0 h</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="micro-label">CALENTAM.</span>
+            <strong class="metric-value tabular-nums" id="weekly-warmup-days">0 d</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="micro-label">ENFRIAM.</span>
+            <strong class="metric-value tabular-nums" id="weekly-cooldown-days">0 d</strong>
+          </div>
+        </div>
+      </article>
+
+      <!-- Filtros e historial -->
+      <article class="card filters-card">
+        <span class="micro-label">FILTRAR HISTORIAL</span>
+        <div class="filter-pills" id="filter-modality-pills" role="group" aria-label="Filtrar por modalidad">
+          <button type="button" class="filter-pill is-active" data-modality="Todas">Todas</button>
+          <button type="button" class="filter-pill" data-modality="Virtual">Virtual</button>
+          <button type="button" class="filter-pill" data-modality="Presencial">Presencial</button>
+          <button type="button" class="filter-pill" data-modality="Mixta">Mixta</button>
+        </div>
+
+        <div class="form-grid-2 filters-select-grid">
+          <div class="field-group">
+            <label for="filter-fatigue" class="micro-label">FATIGA</label>
+            <select id="filter-fatigue" class="field-select">
+              <option value="all">Todos los niveles</option>
+              <option value="low">Baja (1–2)</option>
+              <option value="mid">Moderada (3)</option>
+              <option value="high">Alta (4–5)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="filter-period" class="micro-label">PERÍODO</label>
+            <select id="filter-period" class="field-select">
+              <option value="7">Últimos 7 días</option>
+              <option value="30" selected>Últimos 30 días</option>
+              <option value="all">Todo el historial</option>
+            </select>
+          </div>
+        </div>
+      </article>
+
+      <div id="bitacora-history-list" class="editorial-list">
+        <!-- Renderizado por bitacora.js -->
+      </div>
+    </section>
+
+    <!-- TAB 5: PERFIL -->
+    <section id="tab-perfil" class="tab-view" aria-labelledby="perfil-title">
+      <div class="view-hero compact">
+        <span class="eyebrow">AJUSTES, VOZ Y RESPALDO</span>
+        <h1 id="perfil-title" class="hero-title">Perfil y sincronización</h1>
+        <p class="hero-tagline">Personaliza tu entorno y respalda tu bitácora en Google Sheets.</p>
+      </div>
+
+      <!-- Perfil local y preferencias -->
+      <article class="card">
+        <span class="micro-label">PERFIL LOCAL</span>
+        <h2 class="card-title">Preferencias personales</h2>
+
+        <div class="settings-stack">
+          <div class="field-group">
+            <label for="profile-name" class="micro-label">NOMBRE EN CABECERA</label>
+            <input type="text" id="profile-name" class="field-input" maxlength="24" placeholder="Mari">
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="profile-theme" class="micro-label">TEMA VISUAL</label>
+              <select id="profile-theme" class="field-select">
+                <option value="dark">Eucalipto Nocturno</option>
+                <option value="light">Modo Día (Papel)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="profile-water-interval" class="micro-label">AVISO DE AGUA</label>
+              <select id="profile-water-interval" class="field-select">
+                <option value="15">Cada 15 min</option>
+                <option value="20">Cada 20 min</option>
+                <option value="25">Cada 25 min</option>
+                <option value="30">Cada 30 min</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="toggle-tile full-width-tile">
+            <span class="toggle-text">
+              <strong>Audio guía en rutinas</strong>
+              <small>Campanita suave y tono de referencia sintetizado (offline)</small>
+            </span>
+            <input type="checkbox" id="profile-routine-audio" class="switch-input">
+          </label>
+
+          <div class="field-group">
+            <div class="control-label-group">
+              <label for="profile-mic-sensitivity" class="micro-label">SENSIBILIDAD DEL MICRÓFONO</label>
+              <span class="control-value tabular-nums" id="profile-mic-sensitivity-val">1.00×</span>
+            </div>
+            <input type="range" id="profile-mic-sensitivity" min="0.5" max="2.0" step="0.05" value="1.0" class="range-input">
+            <div class="calibration-meta-row">
+              <span class="muted-small" id="profile-calibration-info">Línea base: estándar (sin calibración personal aún)</span>
+              <button type="button" class="text-link-btn" id="profile-reset-calibration-btn">Restablecer</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Sincronización con Google Sheets -->
+      <article class="card">
+        <div class="card-header-row">
+          <div>
+            <span class="micro-label">OFFLINE-FIRST · GOOGLE SHEETS</span>
+            <h2 class="card-title">Sincronización en la nube</h2>
+          </div>
+          <span class="status-chip" id="profile-sync-badge">Solo local</span>
+        </div>
+        <p class="muted-text">
+          Tus registros se guardan siempre primero en este dispositivo. Si conectas tu Web App de Google Apps Script, se sincronizarán de forma bidireccional sin duplicados.
+        </p>
+
+        <div class="settings-stack">
+          <div class="field-group">
+            <label for="sync-url-input" class="micro-label">URL DE GOOGLE APPS SCRIPT WEB APP</label>
+            <input type="url" id="sync-url-input" class="field-input" placeholder="https://script.google.com/macros/s/…/exec">
+          </div>
+
+          <div class="field-group">
+            <label for="sync-pin-input" class="micro-label">CLAVE / PIN DE SEGURIDAD (OPCIONAL)</label>
+            <input type="password" id="sync-pin-input" class="field-input" placeholder="Mismo PIN configurado en Code.gs" autocomplete="off">
+          </div>
+
+          <div class="sync-meta-box">
+            <div class="sync-meta-line">
+              <span class="muted-small">Cambios pendientes en cola:</span>
+              <strong class="tabular-nums" id="sync-pending-count">0</strong>
+            </div>
+            <div class="sync-meta-line">
+              <span class="muted-small">Última sincronización:</span>
+              <strong class="tabular-nums" id="sync-last-time">Nunca</strong>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <button type="button" class="btn btn-secondary" id="sync-test-btn">Probar conexión</button>
+            <button type="button" class="btn btn-primary" id="sync-now-btn">Sincronizar ahora</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Respaldo local -->
+      <article class="card">
+        <span class="micro-label">PORTABILIDAD Y RESPALDO</span>
+        <h2 class="card-title">Respaldo local</h2>
+        <p class="muted-text">Exporta tu historial cuando quieras o restaura una copia previa en JSON.</p>
+
+        <div class="backup-grid">
+          <button type="button" class="btn btn-secondary" id="export-csv-btn">Exportar CSV</button>
+          <button type="button" class="btn btn-secondary" id="export-json-btn">Exportar JSON</button>
+          <label class="btn btn-secondary file-btn-label" for="import-json-input">
+            Importar JSON
+            <input type="file" id="import-json-input" accept="application/json,.json" hidden>
+          </label>
+        </div>
+      </article>
+
+      <p class="app-colophon">
+        FabLy Fonía · Voice Care Lab · Funciona 100 % sin conexión · Creado por FabLy
+      </p>
+    </section>
+  </main>
+
+  <!-- Navegación inferior fija (móvil) / barra adaptable (desktop) -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item is-active" data-nav="home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5"/>
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+        </svg>
+        <span>Voice Lab</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="rutinas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M8.5 13.5c1-2.5 2.3-3.5 3.5-3.5s2.5 1 3.5 3.5"/>
+          <circle cx="12" cy="8.5" r="0.8" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>Rutinas</span>
+      </button>
+
+      <div class="nav-center-slot">
+        <button type="button" class="nav-center-btn" data-nav="clase" aria-label="Abrir Modo Clase">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </button>
+        <span class="nav-center-label">Clase</span>
+      </div>
+
+      <button type="button" class="nav-item" data-nav="bitacora">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <line x1="9" y1="7" x2="16" y2="7"/>
+          <line x1="9" y1="11" x2="15" y2="11"/>
+        </svg>
+        <span>Bitácora</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="perfil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.5-3.8 4.8-5.5 8-5.5s6.5 1.7 8 5.5"/>
+        </svg>
+        <span>Perfil</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal rápido para editar nombre desde la píldora de cabecera -->
+  <div id="name-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="name-modal-title">
+    <div class="modal-card">
+      <span class="micro-label">IDENTIDAD LOCAL</span>
+      <h2 id="name-modal-title" class="card-title">¿Cómo te gustaría aparecer?</h2>
+      <div class="field-group">
+        <label for="quick-name-input" class="micro-label">NOMBRE</label>
+        <input type="text" id="quick-name-input" class="field-input" maxlength="24" placeholder="Mari">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="name-modal-cancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="name-modal-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast flotante discreto -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
